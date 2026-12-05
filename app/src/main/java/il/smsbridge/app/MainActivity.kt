@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -384,6 +385,18 @@ class MainActivity : Activity() {
                 }
                 .setNegativeButton("לא עכשיו", null)
                 .show()
+        } else {
+            requestNotificationsIfNeeded()
+        }
+    }
+
+    /** Android 13+ needs a runtime permission before "message sent" notifications can appear. */
+    private fun requestNotificationsIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
         }
     }
 
@@ -404,6 +417,8 @@ class MainActivity : Activity() {
             if (BridgeStore.enabled(this)) {
                 syncFirebaseAndJobs()
             }
+
+            requestNotificationsIfNeeded()
         }
     }
 
