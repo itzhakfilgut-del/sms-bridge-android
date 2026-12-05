@@ -24,8 +24,8 @@ android {
         applicationId = "il.smsbridge.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 6
+        versionName = "0.6.0"
         buildConfigField("String", "BRIDGE_SERVER_URL", "\"${bridgeServerUrl}\"")
     }
     buildTypes {
@@ -45,4 +45,5 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
     implementation("com.google.firebase:firebase-messaging")
     implementation("androidx.work:work-runtime-ktx:2.10.5")
+    implementation("androidx.drawerlayout:drawerlayout:1.2.0")
 }

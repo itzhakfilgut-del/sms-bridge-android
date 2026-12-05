@@ -4,6 +4,7 @@ package il.smsbridge.app
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
@@ -16,6 +17,7 @@ import android.telephony.SubscriptionManager
 import android.view.Gravity
 import android.view.View
 import android.widget.*
+import androidx.drawerlayout.widget.DrawerLayout
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlin.concurrent.thread
@@ -27,6 +29,7 @@ class MainActivity : Activity() {
     private lateinit var details: TextView
     private lateinit var senderInput: EditText
     private lateinit var connectButton: Button
+    private var drawerLayout: DrawerLayout? = null
     private var connecting = false
     private var approvalChecking = false
     private var lastApproval = false
@@ -172,6 +175,22 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
         }
 
+        val menu = TextView(this).apply {
+            text = "☰"
+            textSize = 24f
+            gravity = Gravity.CENTER
+            contentDescription = "תפריט"
+            background = pill(Color.WHITE)
+            setOnClickListener { drawerLayout?.openDrawer(Gravity.START) }
+        }
+
+        top.addView(
+            menu,
+            LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                marginEnd = dp(12)
+            }
+        )
+
         heading.addView(text("SMS Bridge", 29f, ink, true))
         heading.addView(
             text("הטלפון שלך מחובר. ההודעות בדרך.", 13f, muted)
@@ -289,14 +308,73 @@ class MainActivity : Activity() {
             }
         )
 
-        setContentView(
-            ScrollView(this).apply {
-                isFillViewport = true
-                addView(root)
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            addView(root)
+        }
+
+        val drawer = DrawerLayout(this).apply {
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        drawer.addView(scroll, DrawerLayout.LayoutParams(-1, -1))
+        drawer.addView(
+            buildDrawerPanel(),
+            DrawerLayout.LayoutParams(dp(280), -1).apply {
+                gravity = Gravity.START
+            }
+        )
+        drawerLayout = drawer
+        setContentView(drawer)
+
+        refresh()
+    }
+
+    /** Side menu. Add new entries with menuItem(...). */
+    private fun buildDrawerPanel(): View {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setBackgroundColor(Color.WHITE)
+            setPadding(dp(12), dp(40), dp(12), dp(16))
+            isClickable = true
+            elevation = dp(8).toFloat()
+        }
+
+        panel.addView(
+            text("SMS Bridge", 22f, ink, true).apply {
+                setPadding(dp(8), dp(8), dp(8), dp(20))
             }
         )
 
-        refresh()
+        panel.addView(menuItem("היסטוריית הודעות") {
+            startActivity(Intent(this@MainActivity, HistoryActivity::class.java))
+        })
+
+        return panel
+    }
+
+    private fun menuItem(label: String, onClick: () -> Unit): View =
+        TextView(this).apply {
+            text = label
+            textSize = 17f
+            setTextColor(ink)
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = pill(Color.rgb(240, 244, 247), 12f)
+            setOnClickListener {
+                drawerLayout?.closeDrawers()
+                onClick()
+            }
+        }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        val drawer = drawerLayout
+        if (drawer != null && drawer.isDrawerOpen(Gravity.START)) {
+            drawer.closeDrawers()
+        } else {
+            super.onBackPressed()
+        }
     }
 
     private fun refresh() {
