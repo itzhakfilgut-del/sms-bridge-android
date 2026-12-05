@@ -18,9 +18,13 @@ class BridgeMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        if (message.data["type"] == "sms_job") {
-            showJobNotification()
-            BridgeWorker.enqueue(this)
+        when (message.data["type"]) {
+            "sms_job" -> {
+                showJobNotification()
+                BridgeWorker.enqueue(this)
+            }
+            // A message was sent through the bridge: show it on this device too.
+            "sms_sent" -> message.data["noticeId"]?.let { SentNotices.enqueue(this, it) }
         }
     }
 
